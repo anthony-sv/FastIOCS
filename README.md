@@ -12,7 +12,7 @@ Println(a.Sum() + k);
 Println(a);              // 1 2 3
 ```
 
-It is one file, [src/FastIOCS.cs](src/FastIOCS.cs), and it adds one name to your program: `FastIOCS`.
+It is one file, [src/FastIOCS.cs](https://github.com/anthony-sv/FastIOCS/blob/main/src/FastIOCS.cs), and it adds one name to your program: `FastIOCS`.
 
 ## Reading
 
@@ -50,11 +50,14 @@ If you write your own method called `Read` or `Print`, yours hides this one. Use
 
 ## Using it
 
-You need the .NET 10 SDK or newer to run single files. Copy [template.cs](template.cs), and point its first line at the `src` folder of this repo:
+With the .NET 10 SDK or newer, a solution is a single file that starts like this:
 
 ```cs
-#:project C:/path/to/FastIOCS/src
+#:package FastIOCS@0.1.0
+using static FastIOCS;
 ```
+
+In a normal project, use `dotnet add package FastIOCS` instead of the `#:package` line.
 
 Run it with an input file:
 
@@ -63,19 +66,29 @@ dotnet run --file solution.cs < solution.in                  bash, cmd
 Get-Content solution.in | dotnet run --file solution.cs      PowerShell
 ```
 
-A judge takes a single file, so build that one before you submit:
+A judge doesn't have this package and takes a single file, so build that one before you submit. The tool for it is in [the repo](https://github.com/anthony-sv/FastIOCS), so clone it and run this from its folder:
 
 ```
-dotnet run --file tools/bundle.cs solution.cs
+dotnet run --file tools/bundle.cs path/to/solution.cs
 ```
 
 This writes `solution.submit.cs`: your code with the library below it.
 
 ## What the judge needs
 
-.NET 8 and C# 12, or newer. Your own code has to fit the judge's version too, even if your computer has a newer one.
+.NET 8 and C# 12, or newer. On Codeforces, choose C# 13 (.NET SDK 9).
 
-## Tests
+Your own code has to fit the judge's version too, even if your computer has a newer one.
+
+## Working on the library
+
+To use your local copy instead of the package, as [template.cs](https://github.com/anthony-sv/FastIOCS/blob/main/template.cs) and the examples do, replace the `#:package` line with the path to `src`:
+
+```cs
+#:project C:/path/to/FastIOCS/src
+```
+
+To run the tests:
 
 ```
 dotnet run --project tests                  the library

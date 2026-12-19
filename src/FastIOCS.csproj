@@ -15,6 +15,13 @@
     <PackageTags>competitive-programming;io;codeforces;atcoder</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/anthony-sv/FastIOCS</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/anthony-sv/FastIOCS</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <!-- Shows the descriptions in the editor. Names like Ints(n) don't need one. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
