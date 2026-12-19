@@ -1,5 +1,5 @@
 // https://atcoder.jp/contests/abc212/tasks/abc212_c
-#:project ../src
+#:package FastIOCS@0.2.0
 using static FastIOCS;
 
 Read(out int n, out int m);

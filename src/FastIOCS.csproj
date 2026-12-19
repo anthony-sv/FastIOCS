@@ -1,31 +1,29 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="../Package.props" />
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <!-- Judges can be behind, so the library must not use anything newer than this. -->
     <LangVersion>12</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <PackageId>FastIOCS</PackageId>
-    <Version>0.1.0</Version>
-    <Authors>anthony-sv</Authors>
     <Description>Short, fast input and output for competitive programming in C#.</Description>
-    <PackageTags>competitive-programming;io;codeforces;atcoder</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/anthony-sv/FastIOCS</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/anthony-sv/FastIOCS</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
+    <PackageTags>competitive-programming;io;codeforces;atcoder;sourceexpander</PackageTags>
 
     <!-- Shows the descriptions in the editor. Names like Ints(n) don't need one. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- SourceExpander drops the comments and would then fail because they are missing. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsAsErrors>EMBED0004</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <!-- Stores the source inside the library, for people who use SourceExpander. Only needed to build. -->
+    <PackageReference Include="SourceExpander.Embedder" Version="9.1.2" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

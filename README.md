@@ -53,9 +53,11 @@ If you write your own method called `Read` or `Print`, yours hides this one. Use
 With the .NET 10 SDK or newer, a solution is a single file that starts like this:
 
 ```cs
-#:package FastIOCS@0.1.0
+#:package FastIOCS@0.2.0
 using static FastIOCS;
 ```
+
+[template.cs](https://github.com/anthony-sv/FastIOCS/blob/main/template.cs) is a starting point, and [examples](https://github.com/anthony-sv/FastIOCS/tree/main/examples) has complete solutions.
 
 In a normal project, use `dotnet add package FastIOCS` instead of the `#:package` line.
 
@@ -66,13 +68,23 @@ dotnet run --file solution.cs < solution.in                  bash, cmd
 Get-Content solution.in | dotnet run --file solution.cs      PowerShell
 ```
 
-A judge doesn't have this package and takes a single file, so build that one before you submit. The tool for it is in [the repo](https://github.com/anthony-sv/FastIOCS), so clone it and run this from its folder:
+## Submitting
+
+A judge doesn't have this package and takes a single file, so your solution has to include the library. Install the tool for that once:
 
 ```
-dotnet run --file tools/bundle.cs path/to/solution.cs
+dotnet tool install -g FastIOCS.Bundler
 ```
 
-This writes `solution.submit.cs`: your code with the library below it.
+Then, before you submit:
+
+```
+fastiocs-bundle solution.cs
+```
+
+This writes `solution.submit.cs`: your code with the library below it. The tool pastes the library of its own version, and warns you if your solution uses another one. Update it with `dotnet tool update -g FastIOCS.Bundler`.
+
+[SourceExpander](https://github.com/kzrnm/SourceExpander) works too, if you already use it.
 
 ## What the judge needs
 
@@ -82,17 +94,19 @@ Your own code has to fit the judge's version too, even if your computer has a ne
 
 ## Working on the library
 
-To use your local copy instead of the package, as [template.cs](https://github.com/anthony-sv/FastIOCS/blob/main/template.cs) and the examples do, replace the `#:package` line with the path to `src`:
+To use your local copy instead of the package, replace the `#:package` line with the path to `src`:
 
 ```cs
 #:project C:/path/to/FastIOCS/src
 ```
 
+The bundler runs from the repo with `dotnet run --project bundler -- solution.cs`.
+
 To run the tests:
 
 ```
 dotnet run --project tests                  the library
-dotnet run --project tests -- --examples    also bundles and runs every example
+dotnet run --project tests -- --examples    also runs every example with the local library, normal and bundled
 ```
 
 ## License

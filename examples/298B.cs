@@ -1,5 +1,5 @@
 // https://codeforces.com/problemset/problem/298/B
-#:project ../src
+#:package FastIOCS@0.2.0
 using static FastIOCS;
 
 Read(out int t, out int sx, out int sy, out int ex, out int ey);

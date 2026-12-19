@@ -1,5 +1,5 @@
 // https://codeforces.com/problemset/problem/1342/A
-#:project ../src
+#:package FastIOCS@0.2.0
 using static FastIOCS;
 
 int t = Int();

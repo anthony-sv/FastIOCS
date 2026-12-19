@@ -1,17 +1,16 @@
 // Builds the single file that a judge needs: your solution with the library pasted below it.
-//   dotnet run --file tools/bundle.cs solution.cs [output.cs]
+//   fastiocs-bundle solution.cs [output.cs]
+using System.Reflection;
 using System.Text.RegularExpressions;
 
-if (args.Length is < 1 or > 2)
+if (args.Length is < 1 or > 2 || args[0] is "-h" or "--help")
 {
-    Console.Error.WriteLine("usage: dotnet run --file tools/bundle.cs solution.cs [output.cs]");
+    Console.Error.WriteLine("usage: fastiocs-bundle solution.cs [output.cs]");
     return 1;
 }
 
 string solution = Path.GetFullPath(args[0]);
 string target = Path.GetFullPath(args.Length == 2 ? args[1] : Path.ChangeExtension(solution, ".submit.cs"));
-string tools = (string)AppContext.GetData("EntryPointFileDirectoryPath")!;
-string library = Path.Combine(tools, "..", "src", "FastIOCS.cs");
 
 if (!File.Exists(solution)) return Fail($"there is no file {solution}");
 if (string.Equals(solution, target, StringComparison.OrdinalIgnoreCase)) return Fail("the output would overwrite the solution");
@@ -23,8 +22,10 @@ var usings = new SortedSet<string>(StringComparer.Ordinal)
     "using System.Linq;", "using System.Threading;", "using System.Threading.Tasks;",
 };
 
-string code = TakeUsings(File.ReadAllLines(solution));
-string lib = TakeUsings(File.ReadAllLines(library));
+string[] source = File.ReadAllLines(solution);
+WarnAboutVersion(source);
+string code = TakeUsings(source);
+string lib = TakeUsings(Library());
 
 if (Regex.IsMatch(code, @"^\s*namespace\s+[\w.]+\s*;", RegexOptions.Multiline))
     return Fail("'namespace X;' would swallow the library, remove it from the solution");
@@ -43,6 +44,22 @@ int Fail(string why)
 {
     Console.Error.WriteLine($"bundle: {why}");
     return 1;
+}
+
+// The library is stored inside this tool, so it works without the repo.
+string[] Library()
+{
+    using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("FastIOCS.cs")!;
+    return new StreamReader(stream).ReadToEnd().ReplaceLineEndings("\n").Split('\n');
+}
+
+// What you tested and what you submit should be the same library.
+void WarnAboutVersion(string[] lines)
+{
+    string mine = Assembly.GetExecutingAssembly().GetName().Version!.ToString(3);
+    foreach (string line in lines)
+        if (Regex.Match(line, @"^\s*#:package\s+FastIOCS@(\S+)") is { Success: true } m && m.Groups[1].Value != mine)
+            Console.Error.WriteLine($"warning: the solution uses FastIOCS {m.Groups[1].Value}, but this tool pastes {mine}");
 }
 
 // Moves the 'using' lines from the top of a file into the set, and returns the rest.

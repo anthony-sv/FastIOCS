@@ -1,0 +1,19 @@
+<!-- What both packages share. They are always released together, with the same version. -->
+<Project>
+
+  <PropertyGroup>
+    <Version>0.2.0</Version>
+    <Authors>anthony-sv</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/anthony-sv/FastIOCS</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/anthony-sv/FastIOCS</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+</Project>

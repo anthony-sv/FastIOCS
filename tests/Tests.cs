@@ -4,7 +4,9 @@
 // The library talks to the real stdin and stdout, so every test runs in its own process.
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using static FastIOCS;
 
 string big = string.Join(" ", Enumerable.Range(0, 40_000).Select(i => (i - 20_000) * 1_000_003L));
@@ -115,26 +117,36 @@ using (var p = Start(Environment.ProcessPath!, ["--run", Interactive]))
     if (!p.WaitForExit(2_000)) p.Kill();
 }
 
+Report("source stored for SourceExpander",
+    typeof(FastIOCS).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Any(a => a.Key.StartsWith("SourceExpander.EmbeddedSourceCode")),
+    "the library was built without SourceExpander.Embedder");
+
 if (args.Contains("--examples"))
 {
     string root = AppContext.BaseDirectory;
-    while (!File.Exists(Path.Combine(root, "tools", "bundle.cs"))) root = Path.GetDirectoryName(root.TrimEnd(Path.DirectorySeparatorChar))!;
+    while (!File.Exists(Path.Combine(root, "Package.props"))) root = Path.GetDirectoryName(root.TrimEnd(Path.DirectorySeparatorChar))!;
 
     foreach (string input in Directory.GetFiles(Path.Combine(root, "examples"), "*.in").Order())
     {
         string source = Path.ChangeExtension(input, ".cs");
         string expected = File.ReadAllText(Path.ChangeExtension(input, ".out")).ReplaceLineEndings("\n");
 
-        // The submit file is compiled away from the repo, alone, like a judge does.
+        // Both files are compiled away from the repo. The submit file is alone there, like on a judge.
         string folder = Directory.CreateTempSubdirectory("fastiocs").FullName;
         try
         {
-            string submit = Path.Combine(folder, "submit.cs");
-            var bundle = Run("dotnet", ["run", "--file", Path.Combine(root, "tools", "bundle.cs"), source, submit], "");
-            foreach (string file in new[] { source, submit })
+            // The examples use the published package. Here they must test the library in this repo.
+            string local = Path.Combine(folder, "local.cs"), submit = Path.Combine(folder, "submit.cs");
+            string code = File.ReadAllText(source);
+            string localCode = Regex.Replace(code, @"^#:package FastIOCS@\S+", $"#:project {root.Replace('\\', '/')}/src", RegexOptions.Multiline);
+            if (localCode == code) throw new InvalidOperationException($"{source} has no '#:package FastIOCS' line");
+            File.WriteAllText(local, localCode);
+
+            var bundle = Run("dotnet", ["run", "--project", Path.Combine(root, "bundler"), "--", source, submit], "");
+            foreach (string file in new[] { local, submit })
             {
-                var (code, stdout, stderr) = bundle.Code == 0 ? Run("dotnet", ["run", "--file", file], File.ReadAllText(input)) : bundle;
-                Report($"example {Path.GetFileName(source)}{(file == submit ? " (bundled)" : "")}", code == 0 && stdout == expected,
+                var (exit, stdout, stderr) = bundle.Code == 0 ? Run("dotnet", ["run", "--file", file], File.ReadAllText(input)) : bundle;
+                Report($"example {Path.GetFileName(source)}{(file == submit ? " (bundled)" : "")}", exit == 0 && stdout == expected,
                     $"expected: {Short(expected)}\n  got: {Short(stdout)}\n  {stderr}");
             }
         }
